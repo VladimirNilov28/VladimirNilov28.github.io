@@ -184,7 +184,8 @@ test(`VitePress builds ${mode} nested navigation, rewritten routes, relative lin
   const directory = await temporaryRoot(t)
   await writeFile(join(directory, 'package.json'), '{"type":"module"}\n')
   await symlink(fileURLToPath(new URL('../node_modules', import.meta.url)), join(directory, 'node_modules'), 'dir')
-  const manifest = await syncDocumentation({ directory, sources: [source], fetcher: fetchFixture(files) })
+  const buildFiles = { ...files, 'guide/Java NIO/test.md': '# Encoded path regression\n' }
+  const manifest = await syncDocumentation({ directory, sources: [source], fetcher: fetchFixture(buildFiles) })
   await mkdir(join(directory, 'docs/.vitepress'), { recursive: true })
   await mkdir(join(directory, 'docs/main'), { recursive: true })
   await writeFile(join(directory, 'docs/index.md'), '# Website\n')
@@ -236,13 +237,13 @@ test(`VitePress builds ${mode} nested navigation, rewritten routes, relative lin
   assert.ok(!search.includes('hero') && !search.includes('Redirecting'))
   for (const item of manifest.projects[0].pages) {
     const path = item.link === '/example-project/' ? 'example-project/index.html' :
-      `${item.link.slice(1).replace(/\/$/, '/index')}.html`
+      `${decodeURIComponent(item.link.slice(1)).replace(/\/$/, '/index')}.html`
     const html = await readFile(join(output, path), 'utf8')
     assert.ok(html.includes(`rel="canonical" href="${item.link}"`))
     for (const link of navigationLinks(manifest.sidebar['/example-project/'])) {
       assert.ok(html.includes(`href="${link}"`), `Missing nested navigation ${link} in ${path}`)
     }
-    assert.ok(search.includes(item.link), `Missing search entry: ${item.link}`)
+    assert.ok(search.includes(item.link) || search.includes(decodeURIComponent(item.link)), `Missing search entry: ${item.link}`)
   }
   const overview = await readFile(join(output, 'example-project/guide/java-nio/index.html'), 'utf8')
   assert.ok(overview.includes('href="/example-project/guide/java-nio/buffers"'))

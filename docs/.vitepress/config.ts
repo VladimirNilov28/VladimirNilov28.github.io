@@ -16,6 +16,7 @@ export default defineConfig({
     pageData.frontmatter.layout = 'doc'
     pageData.frontmatter.sidebar = true
     const canonical = '/' + pageData.relativePath.replace(/(?:^|\/)index\.md$/, '/').replace(/\.md$/, '')
+      .split('/').map(encodeURIComponent).join('/')
     const head: HeadConfig[] = pageData.frontmatter.head ?? []
     pageData.frontmatter.head = [
       ...head.filter(([tag, attributes]) =>
