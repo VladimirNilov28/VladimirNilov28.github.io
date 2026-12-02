@@ -31,4 +31,11 @@ This site brings together my projects and technical documentation.
 
 ## Guides
 
+<div class="project-grid">
+  <a class="project-card guide-card" href="/linux-infrastructure/">
+    <h3>Linux Infrastructure Engineering Lab</h3>
+    <p>Практическое руководство: SSH, Git, Bash, тестирование, CI и документация.</p>
+  </a>
+</div>
+
 <!--@include: ../_generated/guide-cards.md-->

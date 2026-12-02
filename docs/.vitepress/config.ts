@@ -24,10 +24,27 @@ export default defineConfig({
     ]
   },
   themeConfig: {
-    sidebar: importedDocs.sidebar,
+    sidebar: {
+      ...importedDocs.sidebar,
+      '/linux-infrastructure/': [
+        {
+          text: 'Linux Infrastructure Engineering',
+          items: [
+            { text: 'Overview', link: '/linux-infrastructure/' },
+            { text: '1. SSH и удалённое управление', link: '/linux-infrastructure/ssh' },
+            { text: '2. Git, Evidence и отчёт', link: '/linux-infrastructure/git-evidence' },
+            { text: '3. Тестирование Bash и инфраструктуры', link: '/linux-infrastructure/testing' },
+            { text: '4. GitHub Actions', link: '/linux-infrastructure/ci' },
+            { text: '5. Техническая документация', link: '/linux-infrastructure/documentation' },
+            { text: '6. Практика и шпаргалка', link: '/linux-infrastructure/practice' }
+          ]
+        }
+      ]
+    },
     logoLink: '/main/',
     nav: [
-      { text: 'Home', link: '/main/' }
+      { text: 'Home', link: '/main/' },
+      { text: 'Linux Lab', link: '/linux-infrastructure/' }
     ],
     socialLinks: [
       { icon: 'github', link: 'https://github.com/VladimirNilov28' }
