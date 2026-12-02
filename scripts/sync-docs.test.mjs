@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { copyFile, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, copyFile, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
@@ -191,6 +191,11 @@ test(`VitePress builds ${mode} nested navigation, rewritten routes, relative lin
   await writeFile(join(directory, 'docs/main/index.md'), '# Home\n\n## Guides\n\n<!--@include: ../_generated/guide-cards.md-->\n')
   await copyFile(fileURLToPath(new URL('../docs/.vitepress/config.ts', import.meta.url)),
     join(directory, 'docs/.vitepress/config.ts'))
+  // Include first-party guides referenced by the shared site navigation.
+  await cp(fileURLToPath(new URL('../docs/linux-infrastructure', import.meta.url)),
+    join(directory, 'docs/linux-infrastructure'), { recursive: true })
+  await copyFile(fileURLToPath(new URL('../docs/main/index.md', import.meta.url)),
+    join(directory, 'docs/main/index.md'))
   const vitepress = fileURLToPath(new URL('../node_modules/vitepress/bin/vitepress.js', import.meta.url))
   await promisify(execFile)(process.execPath, [vitepress, 'build', join(directory, 'docs')], { timeout: 60_000 })
   const output = join(directory, 'docs/.vitepress/dist')
@@ -215,6 +220,13 @@ test(`VitePress builds ${mode} nested navigation, rewritten routes, relative lin
   assert.ok(alias.includes('rel="canonical" href="/example-project/"'))
   assert.ok(!alias.includes('<h1 id="getting-started"'))
   const cards = await readFile(join(output, 'main/index.html'), 'utf8')
+  assert.ok(cards.includes('href="/linux-infrastructure/"'))
+  const localGuide = await readFile(join(output, 'linux-infrastructure/index.html'), 'utf8')
+  assert.ok(localGuide.includes('class="VPSidebar'))
+  for (const chapter of ['ssh', 'git-evidence', 'testing', 'ci', 'documentation', 'practice']) {
+    assert.ok(localGuide.includes(`href="/linux-infrastructure/${chapter}"`))
+    await readFile(join(output, 'linux-infrastructure', `${chapter}.html`), 'utf8')
+  }
   assert.ok(cards.includes('class="project-card guide-card" href="/example-project/"'))
   const chunks = join(output, 'assets/chunks')
   const searchFile = (await readdir(chunks)).find(name => name.startsWith('@localSearchIndexroot.'))
